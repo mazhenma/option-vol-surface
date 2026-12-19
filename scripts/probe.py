@@ -89,7 +89,9 @@ def main():
     print(f"      全市场 {n_all} 个合约 → 50ETF({ETF_CODE}) 的 {len(df)} 个")
 
     df["到期日"] = pd.to_datetime(df["到期日"], format="%Y%m%d", errors="coerce")
-    nearest = df["到期日"].dropna().min()
+    # 0 = 最近到期（5 天），1 = 次近（40 天）
+    expiries = sorted(df["到期日"].dropna().unique())
+    nearest = expiries[1]
     df = df[df["到期日"] == nearest].copy()
     df["T"] = (nearest - pd.Timestamp(TRADE_DATE)).days / 365.0
     print(f"      最近到期月 {nearest.date()}，剩余 {df['T'].iloc[0]*365:.0f} 天，共 {len(df)} 个合约")
