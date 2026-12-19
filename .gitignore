@@ -1,0 +1,34 @@
+# ============ 虚拟环境 ============
+.venv/
+venv/
+env/
+
+# ============ Python ============
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+
+# ============ IDE ============
+# .idea 里是个人窗口布局、断点、本地路径，不该进仓库
+.idea/
+.vscode/
+
+# ============ 数据 ============
+# 原始数据不进仓库（体积大、可重新下载），但保留目录结构
+data/raw/*
+!data/raw/.gitkeep
+*.parquet
+
+# ============ Notebook ============
+.ipynb_checkpoints/
+
+# ============ 系统 ============
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============ 输出 ============
+*.log
