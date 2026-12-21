@@ -5,9 +5,9 @@
 
 **核心特点：IV 不是从数据源直接拿的，而是用 Black-76 从收盘价反解出来的。**
 
-| | |
-|---|---|
-| ![微笑](figures/smiles_20261218.png) | ![SVI 拟合](figures/svi_fit_20261218.png) |
+![波动率曲面](figures/surface_20261202.png)
+
+![SVI 拟合](figures/svi_fit_20261218.png)
 
 ![对冲回测](figures/hedge_pnl.png)
 
@@ -64,7 +64,25 @@ F 退回近似公式  : 0 / 317 个截面（全部可用 put-call parity 反推�
 1. **期限越长，微笑越平** —— 近月偏斜陡（恐慌定价集中在短期），远月趋于水平
 2. **远期价格递减** —— F 从 2.8556 降到 2.7839，说明 50ETF 股息率高于无风险利率
 
-### 3. Delta 对冲回测
+### 3. 三维曲面
+
+在**总方差** `w = σ²T` 上沿期限线性插值（不能直接插 IV，因为总方差可加、IV 不可加），
+再反算成连续曲面。
+
+2026-12-02 的曲面（T = 56 ~ 203 天，3 个通过检验的切片）：
+
+| T（天） | k=−0.10 | k=−0.05 | k=0（平值） | k=+0.05 | k=+0.10 |
+|---|---|---|---|---|---|
+| 56 | 15.44 | 14.56 | 14.22 | 14.48 | 15.30 |
+| 128 | 16.05 | 15.37 | 15.10 | 15.33 | 15.94 |
+| 203 | 16.27 | 15.43 | 15.44 | 15.50 | 15.56 |
+
+**平值 IV 随期限上升（14.22% → 15.44%），偏斜随期限变缓** —— 与实际市场的期限结构一致。
+
+> 曲面的期限范围被限制在 56 天以上：近月切片在原始 SVI 下无法通过无套利检验
+> （见「已知限制」），因此没有参与插值。
+
+### 4. Delta 对冲回测
 
 卖出 1 张期权 + 按 delta 每日调仓标的，7,958 个「一天期」样本：
 
@@ -153,6 +171,7 @@ option-vol-surface/
 │   ├─ build_iv_panel.py   价格 → IV
 │   ├─ plot_smiles.py      画微笑
 │   ├─ fit_surface.py      SVI 拟合
+│   ├─ plot_surface.py     三维曲面
 │   └─ hedge_backtest.py   delta 对冲回测
 ├─ data/                   数据（不进 Git）
 ├─ figures/                输出的图
@@ -168,6 +187,7 @@ python scripts/fetch_panel.py       # 抓数据（首次 2.3 分钟）
 python scripts/build_iv_panel.py    # 反解 IV（约 1.5 秒）
 python scripts/plot_smiles.py       # 画微笑
 python scripts/fit_surface.py       # SVI 拟合（约 107 秒）
+python scripts/plot_surface.py 2026-12-02   # 三维曲面
 python scripts/hedge_backtest.py    # 对冲回测（约 20 秒）
 ```
 
@@ -188,7 +208,7 @@ python scripts/hedge_backtest.py    # 对冲回测（约 20 秒）
 
 ## 后续
 
-- [ ] 三维波动率曲面可视化
+- [x] 三维波动率曲面可视化
 - [ ] SSVI 全曲面参数化（解决近月无套利）
 - [ ] 多日持有 vs 逐日对冲的对比
 - [ ] PnL 与「隐含−已实现」波动率差的回归分析
